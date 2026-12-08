@@ -108,7 +108,7 @@
           <h3>Цель</h3>
           <p>Тебя похитили и заперли в доме Учителя. Выберись: через парадную дверь с тремя кодовыми замками или на его машине из гаража в подвале.</p>
           <p>Все коды зашифрованы матрицами. Прошлые пленники оставили подсказки в комнате, где ты очнёшься — осмотри её внимательно.</p>
-          <p>Учитель бродит по дому и идёт на любой шум. Если поймает — вызовет «к доске»: 20 секунд, чтобы посчитать определитель 2×2. Не успел — потеряешь жизнь и очнёшься у кровати. Весь прогресс сохраняется.</p>
+          <p>Учитель бродит по дому и идёт на любой шум. Если поймает — вызовет «к доске»: 15 секунд, чтобы посчитать определитель 2×2. Не успел — минус жизнь, и ты очнёшься у кровати с тем, что уже нашёл. Жизней 5: потеряешь все — урок окончен, игра начнётся заново.</p>
         </div>
         <div>
           <h3>Компьютер</h3>
@@ -210,7 +210,7 @@
       <div class="board-title">К ДОСКЕ!</div>
       <div class="board-sub">Вычисли определитель — и он отпустит.</div>
       <div class="board-task"><span id="catch-mx"></span><span class="eq">=</span><span id="catch-ans" class="ans"></span></div>
-      <div class="timer"><i id="catch-bar"></i><b id="catch-sec">20</b></div>
+      <div class="timer"><i id="catch-bar"></i><b id="catch-sec">15</b></div>
       <div class="numpad" id="catch-pad"></div>
     </div>
   </div>
@@ -226,6 +226,18 @@
       <div id="dead-lives" class="lives-big"></div>
       <p id="dead-note" class="small-note"></p>
       <button class="btn btn-main" id="btn-wake">Очнуться</button>
+    </div>
+  </div>
+
+  <!-- ===== Конец игры (5 жизней потрачено) ===== -->
+  <div id="ov-over" class="ov hidden">
+    <div class="panel end over">
+      <h1 class="game-title small">УРОК ОКОНЧЕН</h1>
+      <p>Пять раз у доски — пять двоек. Учитель оставил тебя после уроков… навсегда.</p>
+      <p id="over-det" class="small-note"></p>
+      <ul id="over-stats" class="end-stats"></ul>
+      <button class="btn btn-main" id="btn-over-again">Начать заново</button>
+      <button class="btn btn-ghost" id="btn-over-menu">В главное меню</button>
     </div>
   </div>
 

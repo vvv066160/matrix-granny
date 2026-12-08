@@ -15,10 +15,10 @@ export const ICON = {
   can: '<svg viewBox="0 0 32 32"><rect x="9" y="6" width="14" height="21" rx="3" fill="#8a8f93" stroke="#444"/></svg>',
 };
 export const ITEM_INFO = {
-  basement: { name: 'Ключ от подвала', icon: ICON.basement, desc: 'Тяжёлый ключ с биркой «ПОДВАЛ».' },
-  car: { name: 'Ключ от машины', icon: ICON.car, desc: 'Ключ зажигания с брелоком.' },
-  desk: { name: 'Маленький ключик', icon: ICON.desk, desc: 'Подходит к ящику письменного стола.' },
-  gascan: { name: 'Канистра бензина', icon: ICON.gascan, desc: 'Полная. Тяжёлая — с ней не побегаешь.' },
+  basement: { name: 'Ключ от подвала', short: 'подвал', icon: ICON.basement, desc: 'Тяжёлый ключ с биркой «ПОДВАЛ».' },
+  car: { name: 'Ключ от машины', short: 'машина', icon: ICON.car, desc: 'Ключ зажигания с брелоком.' },
+  desk: { name: 'Маленький ключик', short: 'ящик', icon: ICON.desk, desc: 'Подходит к ящику письменного стола.' },
+  gascan: { name: 'Канистра бензина', short: 'бензин', icon: ICON.gascan, desc: 'Полная. Тяжёлая — с ней не побегаешь.' },
 };
 
 export class UI {
@@ -50,6 +50,8 @@ export class UI {
     $('btn-skip').onclick = () => G.skipIntro();
     $('btn-wake').onclick = () => G.wakeUp();
     $('btn-end-menu').onclick = () => G.toMenu();
+    $('btn-over-again').onclick = () => G.restartAfterOver();
+    $('btn-over-menu').onclick = () => G.toMenu();
     $('btn-click-resume').onclick = () => G.resume();
     document.querySelectorAll('.nb-tabs [data-tab]').forEach((b) => b.addEventListener('click', () => { this.nbTab = b.dataset.tab; this.renderNotebook(); }));
     $('lock-cancel').onclick = () => G.closeLock();
@@ -98,7 +100,7 @@ export class UI {
     $('lives').innerHTML = Array.from({ length: 5 }, (_, i) => `<span class="life ${i < n ? '' : 'lost'}">${ICON.life}</span>`).join('');
   }
   setInv(inv, held) {
-    let h = inv.map((k) => `<div class="inv-item">${ITEM_INFO[k].icon}<small>${ITEM_INFO[k].name.split(' ').slice(-1)[0]}</small></div>`).join('');
+    let h = inv.map((k) => `<div class="inv-item" title="${ITEM_INFO[k].name}">${ITEM_INFO[k].icon}<small>${ITEM_INFO[k].short}</small></div>`).join('');
     if (held) h += `<div class="inv-item held">${held.mat === 'metal' ? ICON.can : ICON.bottle}<small>в руке</small></div>`;
     $('inv').innerHTML = h;
     $('tb-throw').classList.toggle('hidden', !held);
@@ -323,6 +325,13 @@ export class UI {
     $('dead-lives').innerHTML = Array.from({ length: 5 }, (_, i) => `<span class="life ${i < info.lives ? '' : 'lost'}">${ICON.life}</span>`).join('');
     $('dead-note').textContent = info.note || '';
     this.show('ov-dead');
+  }
+
+  // ---------------- конец игры ----------------
+  gameOver(detText, timeout, stats) {
+    $('over-det').innerHTML = (timeout ? 'Время вышло. ' : '') + detText;
+    $('over-stats').innerHTML = stats.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('');
+    this.show('ov-over');
   }
 
   // ---------------- машина ----------------

@@ -14,7 +14,7 @@ import { segClear, groundAt, colliders, rayBlocked, moveAgent } from './physics.
 import { boxGeo } from './builder.js';
 import { mulberry32, shuffle, rand, randi, pick, clamp, fmtTime, isTouchDevice, plural } from './util.js';
 
-const CATCH_SECONDS = 20;
+const CATCH_SECONDS = 15;
 const LIVES = 5;
 const BED_SPAWN = { x: 2.55, z: 11.55, yaw: -1.2 };
 const ITEM_KEYS = { key_basement: 'basement', key_car: 'car', key_desk: 'desk', gascan: 'gascan' };
@@ -188,7 +188,7 @@ class Game {
   toMenu(first = false) {
     if (!first) this.persist();
     this.state = 'menu';
-    for (const id of ['ov-pause', 'ov-end', 'ov-notebook', 'ov-paper', 'ov-lock', 'ov-catch', 'ov-car', 'ov-dead', 'ov-resume', 'ov-intro']) this.ui.hide(id);
+    for (const id of ['ov-pause', 'ov-end', 'ov-over', 'ov-notebook', 'ov-paper', 'ov-lock', 'ov-catch', 'ov-car', 'ov-dead', 'ov-resume', 'ov-intro']) this.ui.hide(id);
     this.ui.hud(false);
     this.ui.fade(false);
     this.input.exitLock();
@@ -1284,24 +1284,52 @@ class Game {
     this.sfx.scream();
     this.player.shake = 2;
     const S = this.save;
-    S.lives -= 1;
+    S.lives = Math.max(0, S.lives - 1);
     S.deaths += 1;
-    let note = '';
-    if (S.lives <= 0) { S.lives = LIVES; note = 'Все жизни потрачены… но Учитель не отпускает так просто. Жизни восстановлены, прогресс сохранён.'; }
     S.pos = null;
-    this.dirty = true;
-    this.persist();
+    const over = S.lives <= 0;
     const [[a, b], [cc, d]] = c.m;
     const f = (x) => (x < 0 ? `(−${-x})` : x);
-    const text = `det = ad − bc = ${f(a)}·${f(d)} − ${f(b)}·${f(cc)} = <b>${c.det}</b>` + (v === null ? '' : `<br>Твой ответ: ${v}`);
+    const text = `Правильный ответ: ${f(a)}·${f(d)} − ${f(b)}·${f(cc)} = <b>${String(c.det).replace('-', '−')}</b>` + (v === null ? '' : `<br>Твой ответ: ${String(v).replace('-', '−')}`);
+    if (over) {
+      // пять поимок — игра окончена, сохранение стирается
+      S.finished = true;
+      clearSave();
+    } else {
+      this.dirty = true;
+      this.persist();
+    }
     setTimeout(() => {
       ov.classList.add('hidden');
       ov.classList.remove('go');
-      this.state = 'dead';
       this.ui.hud(false);
-      this.ui.dead({ timeout: v === null, text, lives: S.lives, note });
       this.ui.setLives(S.lives);
+      if (over) this.gameOver(text, v === null);
+      else {
+        this.state = 'dead';
+        this.ui.dead({ timeout: v === null, text, lives: S.lives, note: S.lives === 1 ? 'Осталась последняя жизнь. Ещё одна ошибка — и урок окончен.' : '' });
+      }
     }, 1500);
+  }
+
+  gameOver(text, timeout) {
+    const S = this.save;
+    this.state = 'gameover';
+    this.sfx.setChase(false);
+    this.sfx.stopAmbience();
+    this.overDiff = S.diff;
+    const ciphers = (S.hints.includes('door') ? 1 : 0) + ['N1', 'N2', 'N3', 'N4', 'N5'].filter((n) => S.papers.includes(n)).length;
+    this.ui.gameOver(text, timeout, [
+      ['Сложность', this.diff.label],
+      ['Время в доме', fmtTime(S.time)],
+      ['Найдено шифров', `${ciphers} из 6`],
+      ['Открыто замков', `${S.locks.length} из 6`],
+      ['Вырвался у доски', `${S.escapes} ${plural(S.escapes, ['раз', 'раза', 'раз'])}`],
+    ]);
+  }
+  restartAfterOver() {
+    this.ui.hide('ov-over');
+    this.newGame(this.overDiff || 'normal');
   }
   wakeUp() {
     this.ui.hide('ov-dead');

@@ -106,7 +106,8 @@ const DOORS = [
   { id: 'study', f: 'G', axis: 'z', fixed: 12.5, c: 3.6, w: 1.0, side: 1, hinge: -1 },
   { id: 'class', f: 'G', axis: 'z', fixed: 12.5, c: 13.4, w: 1.0, side: 1, hinge: 1 },
   { id: 'studyclass', f: 'G', axis: 'x', fixed: 7, c: 17.5, w: 1.0, side: 1, hinge: 1 },
-  { id: 'basement', f: 'G', axis: 'x', fixed: 12.8, c: 11.75, w: 1.0, side: 1, hinge: -1, lock: 'key:basement' },
+  // открывается внутрь, к лестнице — чтобы распахнутая дверь не перегораживала прихожую
+  { id: 'basement', f: 'G', axis: 'x', fixed: 12.8, c: 11.75, w: 1.0, side: -1, hinge: -1, lock: 'key:basement' },
   { id: 'workshop', f: 'B', axis: 'z', fixed: 7.5, c: 4.6, w: 1.0, side: -1, hinge: -1 },
   { id: 'garage', f: 'B', axis: 'z', fixed: 12.5, c: 2.6, w: 1.0, side: 1, hinge: -1 },
 ];
@@ -613,13 +614,11 @@ export class World {
       { t: 'не урони ничего', size: 34 },
     ], { w: 512, h: 150 }), 1.3, U + 1.95, 13.885, 1.4, 0.41, 'nz');
     H('hear', new THREE.Vector3(1.3, U + 1.95, 13.88), 0.7);
-    // определитель — северная стена справа
+    // «к доске» — северная стена справа
     this.decal(scratchTexture([
-      { t: 'ПОЙМАЕТ — «К ДОСКЕ!»', size: 36 },
-      { t: 'det = ad − bc', size: 44, color: '235,150,140' },
-      { t: '20 секунд', size: 34 },
-    ], { w: 512, h: 210 }), 4.6, U + 1.6, 13.885, 1.5, 0.62, 'nz');
-    H('det', new THREE.Vector3(4.6, U + 1.6, 13.88), 0.75);
+      { t: 'ПОЙМАЕТ — «К ДОСКЕ!»', size: 46, color: '235,150,140' },
+    ], { w: 512, h: 76, pad: 10 }), 4.6, U + 1.7, 13.885, 1.6, 0.24, 'nz');
+    H('det', new THREE.Vector3(4.6, U + 1.7, 13.88), 0.75);
     // счёт дней
     this.decal(scratchTexture([{ t: 'IIII IIII IIII IIII III', size: 40 }], { w: 512, h: 80 }), 0.115, U + 1.2, 12.3, 1.0, 0.16, 'px');
   }
@@ -635,8 +634,12 @@ export class World {
     const list = Object.values(this.nodes);
     const doorList = Object.values(this.doors);
     const link = (a, b) => {
-      const doorsCrossed = doorList.filter((d) => segHitsRect(a.x, a.z, b.x, b.z, d.closedBox, 0.05) && d.f === a.f);
-      const e = { a: a.id, b: b.id, len: Math.hypot(a.x - b.x, a.z - b.z), doors: doorsCrossed };
+      const f = a.f === 'S' ? b.f : a.f;
+      const doorsCrossed = doorList.filter((d) => d.f === f && segHitsRect(a.x, a.z, b.x, b.z, d.closedBox, 0.05));
+      // двери, чьё распахнутое полотно встаёт поперёк этого ребра
+      const panels = doorList.filter((d) => d.f === f && segHitsRect(a.x, a.z, b.x, b.z, d.openBox, 0.3));
+      const len = Math.hypot(a.x - b.x, a.z - b.z) + Math.abs(a.y - b.y);
+      const e = { a: a.id, b: b.id, len, doors: doorsCrossed, panels };
       a.edges.push(e);
       b.edges.push({ ...e, a: b.id, b: a.id });
       this.edges.push(e);

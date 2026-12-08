@@ -122,7 +122,12 @@ export function segClear(ax, az, bx, bz, y0, y1, inflate = 0, opts = {}) {
     const c = colliders[i];
     if (c.off) continue;
     if (opts.sightOnly && !c.sight) continue;
-    if (c.door && (opts.ignoreAllDoors || (opts.ignoreDoors && !c.door.locked))) continue;
+    if (c.door) {
+      if (opts.ignoreAllDoors) continue;
+      if (opts.ignoreDoors && !c.door.locked) continue;
+      // закрытую незапертую дверь Учитель откроет сам; распахнутая — препятствие (полотно торчит в комнату)
+      if (opts.passClosedDoors && !c.door.locked && c.door.t < 0.5) continue;
+    }
     if (y1 <= c.minY || y0 >= c.maxY) continue;
     if (segHitsRect(ax, az, bx, bz, c, inflate)) return false;
   }
